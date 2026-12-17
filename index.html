@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="FLASHBACK-96 — a slightly broken analog camera for your browser. Shoot a roll, wait for it to develop, go outside.">
+  <title>FLASHBACK-96 · a slightly broken camera</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/intro.css">
+  <link rel="stylesheet" href="css/camera.css">
+  <link rel="stylesheet" href="css/develop.css">
+  <link rel="stylesheet" href="css/activities.css">
+  <link rel="stylesheet" href="css/album.css">
+  <link rel="stylesheet" href="css/mobile.css"> <!-- loaded last: small-screen adjustments -->
+</head>
+<body>
+
+  <!-- ░░ Global layers ░░ -->
+  <div id="flowers" class="flowers" aria-hidden="true"></div>
+  <div id="grain" class="grain" aria-hidden="true"></div>
+  <div id="wipe" class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+  <!-- ░░ Sound HUD (visible everywhere) ░░ -->
+  <div class="hud" id="hud">
+    <button class="cassette" id="sound-toggle" type="button" aria-pressed="true" aria-label="Sound on/off">
+      <span class="cassette__label">SIDE A · '96 MIX</span>
+      <span class="cassette__window"><span class="reel"></span><span class="tape"></span><span class="reel"></span></span>
+    </button>
+    <label class="hud__vol">
+      <span class="sr-only">Music volume</span>
+      <input type="range" id="music-volume" min="0" max="100" value="55">
+    </label>
+  </div>
+  <button class="music-unlock" id="music-unlock" type="button" hidden>
+    <span class="music-unlock__note">♪</span> the music is asleep — tap to wake it up
+  </button>
+
+  <!-- ═══════════════════════════════════════════
+       1 · INTRO — the lens sock
+       ═══════════════════════════════════════════ -->
+  <section class="screen screen--intro" id="screen-intro" data-screen="intro" aria-label="Uncover the lens">
+    <div class="intro__track">
+      <div class="intro__stage">
+        <div class="lens" id="lens" aria-hidden="true">
+          <div class="lens__plate">
+            <svg class="lens__text" viewBox="0 0 200 200">
+              <defs><path id="ringPath" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
+              <text><textPath href="#ringPath">FLASHBACK LENS · 35mm 1:3.5 · AUTO FOCUS-ISH · MADE WITH LOVE · No. 961217 ·</textPath></text>
+            </svg>
+          </div>
+          <div class="lens__barrel">
+            <div class="lens__knurl"></div>
+            <div class="lens__inner">
+              <div class="lens__glass">
+                <div class="lens__coating"></div>
+                <div class="lens__iris"></div>
+                <div class="lens__glint"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sock" id="sock" aria-hidden="true">
+          <div class="sock__cuff"></div>
+          <div class="sock__knit"></div>
+          <div class="sock__tag">100% WOOL<br>KEEP LENS COZY</div>
+        </div>
+
+        <p class="intro__hint" id="intro-hint">
+          <span>Scroll down to uncover the lens</span>
+          <span class="intro__chev" aria-hidden="true">⌄</span>
+        </p>
+        <div class="intro__flash" id="intro-flash" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       2/3 · CAMERA
+       ═══════════════════════════════════════════ -->
+  <section class="screen screen--camera" id="screen-camera" data-screen="camera" aria-label="Camera">
+    <div class="deco" aria-hidden="true">
+      <span class="sticker sticker--pink" style="--r:-8deg; top:9%; left:4%">say cheese!</span>
+      <span class="sticker sticker--acid" style="--r:6deg; top:62%; left:3%">100% analog*<small>*kinda</small></span>
+      <span class="sticker sticker--turq sticker--round" style="--r:12deg; top:14%; right:5%">NEW!</span>
+      <span class="sticker sticker--blue" style="--r:-4deg; bottom:8%; right:4%">no filter<br>(yet)</span>
+      <span class="smiley" style="top:78%; left:10%"></span>
+      <span class="starburst" style="top:40%; right:3%"></span>
+    </div>
+
+    <header class="topbar">
+      <div class="logo">
+        <span class="logo__main">FLASHBACK</span><span class="logo__num">-96</span>
+        <span class="logo__tag">the slightly broken camera</span>
+      </div>
+    </header>
+
+    <main class="cam" id="cam">
+      <div class="cam__top">
+        <div class="wheel" id="advance-wheel" aria-hidden="true"><div class="wheel__ridges"></div></div>
+        <div class="cam__brand">
+          <b>FLASHBACK-96</b>
+          <small>35mm · auto focus-ish · shutter sticks sometimes</small>
+        </div>
+        <div class="lcd" role="status" aria-live="polite" aria-label="Film counter">
+          <span class="lcd__label">FILM</span>
+          <span class="lcd__digits" id="film-count">00/36</span>
+        </div>
+      </div>
+
+      <div class="cam__body">
+        <div class="viewfinder" id="viewfinder">
+          <video id="video" playsinline muted autoplay></video>
+          <div class="vf__static" aria-hidden="true"></div>
+          <div class="vf__overlay" aria-hidden="true">
+            <i class="c c--tl"></i><i class="c c--tr"></i><i class="c c--bl"></i><i class="c c--br"></i>
+            <span class="vf__focus"></span>
+            <span class="vf__af">AF ●</span>
+            <span class="vf__bat">▮▮▮▯</span>
+            <span class="vf__iso">ISO 400</span>
+          </div>
+          <div class="vf__blink" id="vf-blink" aria-hidden="true"><i></i><i></i></div>
+          <div class="vf__msg" id="vf-msg" hidden></div>
+          <button class="btn btn--huge" id="btn-take" type="button">
+            <span>TAKE A</span><span>PICTURE</span>
+          </button>
+          <div class="burst" id="burst" aria-live="polite"></div>
+          <div class="rollfull" id="rollfull" hidden>ROLL FULL!<small>time to develop ↓</small></div>
+        </div>
+
+        <div class="cam__controls">
+          <button class="btn btn--small btn--flip" id="btn-flip" type="button" hidden>
+            <span aria-hidden="true">⟲</span> flip
+          </button>
+          <div class="shutter-wrap">
+            <button class="shutter" id="btn-shutter" type="button" disabled aria-label="Shutter — take a picture">
+              <span class="shutter__cap"></span>
+            </button>
+            <span class="shutter-wrap__label">SHUTTER</span>
+          </div>
+          <button class="btn btn--develop" id="btn-develop" type="button" disabled>
+            DEVELOP<br>FILM
+          </button>
+        </div>
+      </div>
+
+      <div class="filmstrip" id="filmstrip" aria-hidden="true"></div>
+      <p class="cam__note">Pictures stay hidden until the film is developed. Like the old days.</p>
+    </main>
+
+    <div class="rewind" id="rewind" hidden>
+      <div class="canister"><div class="canister__spool"></div></div>
+      <p>REWINDING FILM…</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       4 · DEVELOPING
+       ═══════════════════════════════════════════ -->
+  <section class="screen screen--develop" id="screen-develop" data-screen="develop" aria-label="Developing">
+    <div class="deco" aria-hidden="true">
+      <span class="sticker sticker--acid" style="--r:-10deg; top:5%; left:4%">do not<br>open!</span>
+      <span class="sticker sticker--pink sticker--round" style="--r:9deg; bottom:5%; right:4%">darkroom<br>vibes</span>
+      <span class="smiley" style="bottom:6%; left:5%"></span>
+    </div>
+
+    <div class="dev">
+      <p class="dev__kicker">★ PHOTO LAB · ROLL <span id="dev-roll">#000</span> ★</p>
+      <h1 class="dev__title" id="dev-message">Your memories are developing…</h1>
+
+      <div class="dev__lab">
+        <div class="tray" aria-hidden="true">
+          <div class="tray__liquid"><i></i><i></i><i></i></div>
+          <div class="tray__print" id="dev-print"><span>?</span></div>
+          <span class="tray__bubble" style="--d:0s; --x:20%"></span>
+          <span class="tray__bubble" style="--d:1.2s; --x:70%"></span>
+          <span class="tray__bubble" style="--d:2.1s; --x:45%"></span>
+        </div>
+
+        <div class="dev__clock">
+          <div class="seg" id="dev-time" aria-live="off">--:--</div>
+          <div class="dev__clock-label" id="dev-clock-label">left in the chemicals</div>
+          <div class="dev__progress" role="progressbar" aria-label="Development progress" aria-valuemin="0" aria-valuemax="100" id="dev-progress">
+            <div class="dev__progress-fill" id="dev-fill"></div>
+          </div>
+          <div class="dev__ready" id="dev-ready" hidden>
+            <p>Your prints are dry!</p>
+            <button class="btn btn--pink btn--big" id="btn-see-photos" type="button">SEE MY PHOTOS ★</button>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="dev__subtitle">while you wait…</h2>
+      <div class="activities">
+        <button class="activity activity--snake" type="button" data-go="snake">
+          <span class="activity__icon activity__icon--snake" aria-hidden="true"></span>
+          <b>PLAY SNAKE</b>
+          <small>pixels. fruit. regret.</small>
+        </button>
+        <button class="activity activity--book" type="button" data-go="book">
+          <span class="activity__icon activity__icon--book" aria-hidden="true"></span>
+          <b>READ A BOOK</b>
+          <small>a very short story</small>
+        </button>
+        <button class="activity activity--outside" type="button" data-go="outside">
+          <span class="activity__icon activity__icon--sun" aria-hidden="true"></span>
+          <b>GO OUTSIDE</b>
+          <small>15 min · no skipping</small>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       5A · SNAKE
+       ═══════════════════════════════════════════ -->
+  <section class="screen screen--snake" id="screen-snake" data-screen="snake" aria-label="Snake">
+    <div class="arcade">
+      <div class="arcade__bar">
+        <button class="btn btn--small btn--back" type="button" data-back>← darkroom</button>
+        <div class="arcade__scores">
+          <span>SCORE <b id="snake-score">000</b></span>
+          <span>BEST <b id="snake-best">000</b></span>
+        </div>
+      </div>
+      <div class="arcade__screen">
+        <canvas id="snake-canvas" width="360" height="360" aria-label="Snake game board"></canvas>
+        <div class="arcade__overlay" id="snake-overlay">
+          <p class="arcade__title">SNAKE</p>
+          <p class="arcade__msg" id="snake-msg">eat the flowers · don't eat yourself</p>
+          <button class="btn btn--acid" id="snake-start" type="button">PRESS START</button>
+          <p class="arcade__help">arrows / WASD · swipe · space = pause</p>
+        </div>
+      </div>
+      <div class="dpad" aria-label="Snake controls">
+        <button type="button" class="dpad__btn dpad__up" data-dir="up" aria-label="Up">▲</button>
+        <button type="button" class="dpad__btn dpad__left" data-dir="left" aria-label="Left">◀</button>
+        <button type="button" class="dpad__btn dpad__mid" id="snake-pause" aria-label="Pause">❚❚</button>
+        <button type="button" class="dpad__btn dpad__right" data-dir="right" aria-label="Right">▶</button>
+        <button type="button" class="dpad__btn dpad__down" data-dir="down" aria-label="Down">▼</button>
+      </div>
+      <p class="dev-mini" data-dev-mini></p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       5B · BOOK
+       ═══════════════════════════════════════════ -->
+  <section class="screen screen--book" id="screen-book" data-screen="book" aria-label="Book">
+    <div class="reader">
+      <div class="reader__bar">
+        <button class="btn btn--small btn--back" type="button" data-back>← darkroom</button>
+        <span class="reader__count" id="book-count">0 / 0</span>
+      </div>
+      <div class="book" id="book">
+        <article class="page" id="book-page" aria-live="polite"></article>
+      </div>
+      <div class="reader__nav">
+        <button class="btn btn--small" id="book-prev" type="button" aria-label="Previous page">◀ prev</button>
+        <div class="reader__dots" id="book-dots" aria-hidden="true"></div>
+        <button class="btn btn--small btn--acid" id="book-next" type="button" aria-label="Next page">next ▶</button>
+      </div>
+      <p class="dev-mini" data-dev-mini></p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       5C · OUTSIDE (locked)
+       ═══════════════════════════════════════════ -->
+  <section class="screen screen--outside" id="screen-outside" data-screen="outside" aria-label="Gone outside">
+    <div class="sun" aria-hidden="true"><div class="sun__rays"></div><div class="sun__face"></div></div>
+    <div class="hills" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="outside">
+      <p class="outside__kicker">CAMERA LOCKED · GONE OUTSIDE</p>
+      <h1 class="outside__title" id="outside-title">See you when you're back.</h1>
+      <div class="seg seg--big" id="outside-time">15:00</div>
+      <p class="outside__tip" id="outside-tip">Go take a walk. The film will wait.</p>
+      <p class="outside__fine" id="outside-fine">There is no skip button. That's the whole point. ☺</p>
+      <button class="btn btn--acid btn--big" id="btn-back-inside" type="button" hidden>I'M BACK ★</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       7 · ALBUM
+       ═══════════════════════════════════════════ -->
+  <section class="screen screen--album" id="screen-album" data-screen="album" aria-label="Your photos">
+    <header class="album__head">
+      <div class="album__banner">
+        <h1>YOUR ROLL</h1>
+        <p id="album-meta">— exposures</p>
+      </div>
+      <div class="album__actions">
+        <button class="btn btn--acid" id="btn-download-all" type="button">⬇ DOWNLOAD ALL</button>
+        <button class="btn btn--pink" id="btn-restart" type="button">RESTART</button>
+      </div>
+    </header>
+    <div class="desk">
+      <div class="desk__ruler desk__ruler--top" aria-hidden="true"></div>
+      <div class="prints" id="prints"></div>
+      <p class="album__empty" id="album-empty" hidden>The roll was empty. The camera ate it. Happens.</p>
+    </div>
+
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+      <button class="lightbox__close" id="lb-close" type="button" aria-label="Close">✕</button>
+      <button class="lightbox__nav lightbox__nav--prev" id="lb-prev" type="button" aria-label="Previous photo">◀</button>
+      <figure class="lightbox__print">
+        <img id="lb-img" alt="">
+        <figcaption id="lb-cap"></figcaption>
+      </figure>
+      <button class="lightbox__nav lightbox__nav--next" id="lb-next" type="button" aria-label="Next photo">▶</button>
+      <div class="lightbox__bar">
+        <button class="btn btn--acid" id="lb-download" type="button" aria-label="Download this photo">⬇ DOWNLOAD</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ Modal + toast ░░ -->
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal__card">
+      <h2 id="modal-title"></h2>
+      <p id="modal-body"></p>
+      <div class="modal__actions">
+        <button class="btn btn--small" id="modal-no" type="button">nope</button>
+        <button class="btn btn--pink" id="modal-yes" type="button">yes</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <!-- ░░ Scripts (classic scripts, so the site also works from file://) ░░ -->
+  <script src="js/config.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/filter.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/develop.js"></script>
+  <script src="js/snake.js"></script>
+  <script src="js/book.js"></script>
+  <script src="js/outside.js"></script>
+  <script src="js/album.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

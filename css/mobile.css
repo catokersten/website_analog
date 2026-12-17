@@ -1,0 +1,149 @@
+/* ==========================================================================
+   FLASHBACK-96 · MOBILE & SMALL-SCREEN ADJUSTMENTS
+   This file is loaded LAST, so it only fine-tunes the desktop design.
+   Sections:
+     1. Touch screens ........ bigger tap targets (min. 44px, Apple/Google guideline)
+     2. Tablets ≤ 1000px ..... keep content clear of the floating sound button
+     3. Phones ≤ 560px ....... compact sound button, more room at the top
+     4. Tiny phones ≤ 380px .. iPhone SE-size tweaks
+     5. Short portrait ....... Snake board + D-pad fit on one screen
+     6. Book on phones ....... "next page" buttons stick to the bottom edge
+     7. Landscape phones ..... everything fits a ~390px tall screen
+   ========================================================================== */
+
+/* ---------- 1. Touch screens: fingers need bigger targets ---------- */
+@media (pointer: coarse) {
+  .btn--small { min-height: 44px; padding-left: 1em; padding-right: 1em; }
+  .print__dl { width: 44px; height: 44px; transform: none; }
+  .hud__vol input { height: 28px; }
+}
+
+/* ---------- 2. Tablets & small laptops (≤ 1000px wide) ---------- */
+@media (max-width: 1000px) {
+  /* the logo sits below the sound button instead of underneath it */
+  .screen--camera .topbar { margin-top: 92px; }
+  .logo__main { font-size: clamp(1.6rem, 7.4vw, 3.6rem); }
+  /* stickers that collided with the logo / sound button */
+  .screen--camera .deco > :nth-child(1),
+  .screen--camera .deco > :nth-child(3) { display: none; }
+
+  /* screens that start at the very top get room for the sound button */
+  .screen--develop, .screen--snake, .screen--book, .screen--album { padding-top: 88px; }
+  .dev__kicker { margin-top: 0; }
+  .arcade, .reader { margin-top: 6px; }
+  .album__head { margin-top: 0; }
+}
+/* photo viewer on tablets: leave room for the ◀ ▶ buttons */
+@media (min-width: 641px) and (max-width: 1000px) {
+  .lightbox__print img { max-width: calc(100vw - 190px); }
+}
+
+/* ---------- 3. Phones (≤ 560px wide) ---------- */
+@media (max-width: 560px) {
+  .hud { top: max(10px, env(safe-area-inset-top)); right: 10px; padding: 5px; }
+  .cassette { width: 80px; }
+  .cassette__window { width: 58px; }
+
+  .screen--camera { padding-top: 88px; }
+  .screen--camera .topbar { margin-top: 4px; }
+  .screen--develop, .screen--snake, .screen--book, .screen--album { padding-top: 92px; }
+  .screen--develop .deco .sticker { display: none; }
+}
+
+/* ---------- 4. Tiny phones (≤ 380px, e.g. iPhone SE) ---------- */
+@media (max-width: 380px) {
+  .logo__main { font-size: 7.4vw; }
+  .logo__tag { font-size: .72rem; right: 0; }
+  .cam__brand small { display: none; }
+  .lcd__digits { font-size: 1.7rem; }
+  .vf__af, .vf__bat, .vf__iso { font-size: .95rem; }
+  .btn--develop { font-size: .78rem; padding: .6em .7em; }
+  .page, .page-turn { padding: 28px 16px 46px 38px; }
+  .page, .page-turn { background-position: -8px 0, 0 30px, 0 0; }
+  .album__actions .btn { font-size: .9rem; }
+}
+
+/* ---------- 5. Short portrait screens: Snake fits without scrolling ---------- */
+@media (max-height: 760px) and (orientation: portrait) {
+  .screen--snake { padding-bottom: 14px; }
+  .arcade { padding: 10px 12px 14px; }
+  .arcade__bar { margin-bottom: 8px; }
+  .arcade__screen { max-width: min(460px, calc(100vh - 336px)); max-width: min(460px, calc(100dvh - 336px)); }
+  .dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); gap: 5px; margin-top: 10px; }
+  .screen--snake .dev-mini { display: none; }
+}
+
+/* ---------- 6. Book on phones & landscape: page buttons always in reach ---------- */
+@media (max-width: 760px), (max-height: 500px) {
+  .reader__nav {
+    position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 4;
+    margin: 18px -6px 0; padding: 8px;
+    background: rgba(164, 127, 241, .9);
+    border: var(--line); border-radius: 16px;
+    box-shadow: 4px 4px 0 var(--ink);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+}
+
+/* ---------- 7. Phones held sideways (≤ 500px tall) ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  /* compact sound button */
+  .hud { padding: 5px; }
+  .hud__vol { display: none; }
+  .cassette { width: 80px; }
+  .cassette__window { width: 58px; }
+
+  /* camera: scale the whole camera so the viewfinder + shutter fit the height */
+  .screen--camera { padding: 8px 12px 28px; }
+  .screen--camera .topbar { margin: 0 0 10px; }
+  .logo__main { font-size: 1.6rem; text-shadow: 2px 2px 0 var(--ink), 4px 4px 0 var(--acid); }
+  .logo__num { font-size: 1rem; }
+  .logo__tag { display: none; }
+  .cam { max-width: min(980px, calc((100vh - 190px) * 4 / 3 + 214px)); max-width: min(980px, calc((100dvh - 190px) * 4 / 3 + 214px)); }
+  .cam__top { padding: 6px 12px 10px; gap: 10px; }
+  .cam__brand small { display: none; }
+  .wheel { width: 40px; height: 40px; }
+  .lcd__digits { font-size: 1.8rem; }
+  .cam__body { grid-template-columns: 1fr 150px; padding: 12px; gap: 12px; box-shadow: 8px 8px 0 var(--ink); }
+  .viewfinder { margin: 10px; }
+  .cam__controls { grid-template-columns: 1fr; justify-items: center; gap: 12px; }
+  .btn--flip, .shutter-wrap, .btn--develop { grid-column: auto; justify-self: center; }
+  .shutter { width: 86px; height: 86px; }
+  .shutter__cap { inset: 13px; }
+  .btn--develop { font-size: .85rem; }
+
+  /* develop */
+  .screen--develop, .screen--book, .screen--album { padding-top: 84px; }
+  .dev__title { font-size: 1.7rem; min-height: 0; margin-bottom: 18px; }
+
+  /* snake: board on the left, D-pad on the right */
+  .screen--snake { padding: 10px 12px; }
+  .arcade { margin: 0 auto; width: min(640px, 100%); padding: 10px 14px 12px;
+            display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 22px; }
+  .arcade__bar { grid-column: 1 / -1; margin-bottom: 8px; }
+  .arcade__screen { width: calc(100vh - 150px); width: calc(100dvh - 150px); max-width: none; margin: 0; }
+  .dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); gap: 5px; margin: 0; }
+  .screen--snake .dev-mini { grid-column: 1 / -1; margin-top: 6px; }
+  .arcade__title { font-size: 2.2rem; }
+  .arcade__msg { font-size: 1.05rem; }
+  .arcade__help { display: none; }
+
+  /* book */
+  .page, .page-turn { min-height: 0; }
+
+  /* outside: the whole card fits */
+  .outside { margin: 14px auto; padding: 16px 20px; gap: 8px; width: min(560px, calc(100% - 150px)); }
+  .outside__title { font-size: 1.5rem; }
+  .screen--outside .seg { font-size: 3.6rem; }
+  .outside__tip { min-height: 0; font-size: 1.05rem; }
+  .sun { width: 200px; height: 200px; top: -60px; right: -60px; }
+
+  /* photo viewer: bigger photo, download button in the corner */
+  .lightbox { padding: 10px 12px; gap: 8px; grid-template-rows: 1fr; }
+  .lightbox__print { padding: 8px 8px 30px; }
+  .lightbox__print img { max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); }
+  .lightbox__print figcaption { bottom: 5px; font-size: .9rem; }
+  .lightbox__bar { position: absolute; right: 12px; bottom: 12px; }
+  .lightbox__bar .btn { width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 0; }
+  .lightbox__bar .btn::after { content: "⬇"; font-size: 1.3rem; }
+}

@@ -1,0 +1,339 @@
+/* ==========================================================================
+   2/3 · CAMERA — a cartoon analog camera body with a live viewfinder
+   ========================================================================== */
+
+.screen--camera {
+  padding: 18px 16px 48px;
+  background: var(--memphis) 0 0 / 260px 260px, var(--lav);
+  overflow: hidden;
+}
+
+/* ---------- logo ---------- */
+.topbar { position: relative; z-index: 3; display: flex; justify-content: center; margin: 4px 0 22px; }
+.logo { position: relative; display: inline-flex; align-items: baseline; transform: rotate(-2deg); }
+.logo__main {
+  font-family: var(--f-shade); font-size: clamp(2rem, 7vw, 4.2rem); line-height: 1;
+  color: var(--pink);
+  text-shadow: 3px 3px 0 var(--ink), 6px 6px 0 var(--acid);
+}
+.logo__num {
+  margin-left: .1em; padding: .05em .25em;
+  font-family: var(--f-display); font-size: clamp(1.2rem, 4vw, 2.3rem);
+  color: var(--acid); background: var(--ink);
+  border-radius: 8px; transform: rotate(6deg) translateY(-.4em);
+}
+.logo__tag {
+  position: absolute; right: -6px; bottom: -1.3em;
+  font-family: var(--f-hand); font-size: clamp(.8rem, 2vw, 1.05rem); color: var(--ink);
+  transform: rotate(-3deg); white-space: nowrap;
+}
+
+/* ---------- camera ---------- */
+.cam { position: relative; z-index: 2; max-width: clamp(640px, 105vh, 980px); margin: 0 auto; }
+
+.cam__top {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  margin: 0 5% -6px;
+  padding: 10px 16px 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .14) 0 2px, transparent 2px 9px),
+    var(--turq);
+  border: var(--line); border-bottom-width: 0;
+  border-radius: 22px 30px 0 0 / 26px 22px 0 0;
+}
+.cam__brand { text-align: center; line-height: 1.1; }
+.cam__brand b { display: block; font-family: var(--f-display); font-size: clamp(.9rem, 2.4vw, 1.3rem); letter-spacing: .08em; }
+.cam__brand small { font-size: clamp(.58rem, 1.4vw, .72rem); opacity: .8; }
+
+.wheel {
+  --rot: 0deg;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--ink); border: var(--line);
+  box-shadow: 3px 3px 0 rgba(27, 16, 53, .5);
+  transform: rotate(var(--rot));
+  transition: transform .22s cubic-bezier(.3, 1.6, .5, 1);
+}
+.wheel__ridges {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: repeating-conic-gradient(var(--acid) 0 9deg, #9fb500 9deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 31% 54%, #000 55%);
+          mask: radial-gradient(circle, #000 30%, transparent 31% 54%, #000 55%);
+}
+
+.lcd {
+  display: grid; justify-items: end;
+  padding: 6px 12px 4px;
+  background: #9db37b;
+  background: linear-gradient(180deg, #a9c47f, #8aa365);
+  border: var(--line); border-radius: 8px;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .25);
+  font-family: var(--f-lcd); color: #1c2a12;
+}
+.lcd__label { font-size: .85rem; line-height: 1; letter-spacing: .15em; opacity: .7; }
+.lcd__digits { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: .9; letter-spacing: .05em; text-shadow: 1px 1px 0 rgba(0, 0, 0, .12); }
+.lcd.is-bump .lcd__digits { animation: lcdBump .25s steps(2); }
+@keyframes lcdBump { 50% { opacity: .2; } }
+
+.cam__body {
+  position: relative;
+  display: grid; grid-template-columns: 1fr 190px; gap: 22px; align-items: center;
+  padding: 26px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .18) 0 1.3px, transparent 2px) 0 0 / 9px 9px,
+    radial-gradient(circle at 60% 70%, rgba(27, 16, 53, .12) 0 1.4px, transparent 2px) 4px 4px / 11px 11px,
+    var(--pink);
+  border: var(--line);
+  border-radius: 30px 26px 34px 24px / 26px 34px 24px 30px;
+  box-shadow: 12px 12px 0 var(--ink);
+}
+.cam__body::before { /* strap lug */
+  content: ""; position: absolute; left: -16px; top: 40px; width: 16px; height: 40px;
+  background: var(--acid); border: var(--line); border-right: 0; border-radius: 8px 0 0 8px;
+}
+
+/* ---------- viewfinder ---------- */
+.viewfinder {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #0a0a12;
+  border: 5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 0 0 8px var(--paper), 0 0 0 11px var(--ink), inset 0 0 40px rgba(0, 0, 0, .8);
+  margin: 11px;
+}
+.viewfinder video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0; transition: opacity .6s;
+  background: #000;
+}
+.viewfinder.is-mirrored video { transform: scaleX(-1); }
+.viewfinder.is-live video { opacity: 1; }
+
+.vf__static {
+  position: absolute; inset: 0;
+  background-image: var(--noise);
+  background-size: 140px 140px;
+  opacity: .5;
+  animation: staticMove .25s steps(3) infinite;
+}
+.vf__static::after {
+  content: "LENS CAP ON?";
+  position: absolute; left: 14px; bottom: 12px;
+  font-family: var(--f-lcd); font-size: 1.2rem; letter-spacing: .1em; color: rgba(255, 255, 255, .55);
+}
+@keyframes staticMove { 33% { background-position: 37px -21px; } 66% { background-position: -18px 44px; } }
+.viewfinder.is-live .vf__static { display: none; }
+
+.vf__overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.viewfinder.is-live .vf__overlay { opacity: 1; }
+.vf__overlay .c { position: absolute; width: 34px; height: 34px; border: 3px solid rgba(255, 255, 255, .85); }
+.c--tl { top: 16px; left: 16px; border-right: 0 !important; border-bottom: 0 !important; }
+.c--tr { top: 16px; right: 16px; border-left: 0 !important; border-bottom: 0 !important; }
+.c--bl { bottom: 16px; left: 16px; border-right: 0 !important; border-top: 0 !important; }
+.c--br { bottom: 16px; right: 16px; border-left: 0 !important; border-top: 0 !important; }
+.vf__focus {
+  position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  border: 2px solid rgba(255, 255, 255, .7); border-radius: 50%;
+  animation: focusHunt 3.5s ease-in-out infinite;
+}
+@keyframes focusHunt { 30% { transform: scale(1.15); } 60% { transform: scale(.92); } }
+.vf__af, .vf__bat, .vf__iso {
+  position: absolute; font-family: var(--f-lcd); font-size: 1.15rem; letter-spacing: .08em;
+  color: var(--acid); text-shadow: 0 0 6px rgba(213, 243, 5, .8);
+}
+.vf__af { top: 18px; left: 60px; animation: pulseSoft 1.2s steps(2) infinite; }
+.vf__bat { top: 18px; right: 60px; }
+.vf__iso { bottom: 16px; left: 60px; }
+
+.vf__blink { position: absolute; inset: 0; pointer-events: none; }
+.vf__blink i { position: absolute; left: 0; right: 0; height: 51%; background: #000; transform: translateY(-101%); }
+.vf__blink i:last-child { bottom: 0; transform: translateY(101%); }
+.vf__blink.is-on i { animation: blinkTop .14s ease-in-out; }
+.vf__blink.is-on i:last-child { animation-name: blinkBottom; }
+@keyframes blinkTop { 50% { transform: translateY(0); } }
+@keyframes blinkBottom { 50% { transform: translateY(0); } }
+
+.btn--huge {
+  position: absolute; left: 50%; top: 50%;
+  flex-direction: column; gap: 0;
+  padding: .65em 1.1em;
+  font-size: clamp(1.4rem, 4.4vw, 2.5rem);
+  --bg: var(--acid);
+  box-shadow: 8px 8px 0 var(--ink);
+  transform: translate(-50%, -50%) rotate(-3deg);
+  animation: hugeWobble 2.6s ease-in-out infinite;
+}
+.btn--huge span:last-child { color: var(--pink); text-shadow: 2px 2px 0 var(--ink); }
+.btn--huge:hover:not(:disabled) { transform: translate(-50%, -52%) rotate(2deg) scale(1.04); box-shadow: 10px 10px 0 var(--ink); }
+.btn--huge:active:not(:disabled) { transform: translate(calc(-50% + 5px), calc(-50% + 5px)) rotate(0); box-shadow: 2px 2px 0 var(--ink); }
+@keyframes hugeWobble { 50% { rotate: 4deg; } }
+.btn--huge.is-loading { animation: none; pointer-events: none; }
+.btn--huge.is-loading span:first-child::after { content: "…"; }
+
+.vf__msg {
+  position: absolute; inset: 10% 8%;
+  display: grid; place-content: center; justify-items: center; gap: 12px;
+  padding: 18px; text-align: center;
+  font-size: .92rem; line-height: 1.45;
+  background: var(--paper); border: var(--line); border-radius: 16px;
+  box-shadow: var(--shadow);
+  transform: rotate(1.4deg);
+}
+.vf__msg h3 { margin: 0; font-family: var(--f-display); font-size: 1.25rem; color: var(--pink); text-shadow: 2px 2px 0 var(--ink); }
+.vf__msg p { margin: 0; }
+
+.burst {
+  position: absolute; right: 14px; top: 46px; z-index: 3;
+  font-family: var(--f-display); font-size: clamp(1.1rem, 3vw, 1.8rem);
+  color: var(--ink);
+  pointer-events: none;
+}
+.burst span {
+  display: inline-block; padding: .25em .55em;
+  background: var(--acid); border: var(--line); border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(6deg);
+  animation: burstPop .3s var(--bounce) both;
+}
+.burst span.is-big { background: var(--pink); color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+@keyframes burstPop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } }
+.burst.is-leaving span { transition: opacity .5s, transform .5s; opacity: 0; transform: rotate(14deg) translateY(-20px); }
+
+.rollfull {
+  position: absolute; left: 50%; top: 50%; z-index: 4;
+  padding: .3em .7em;
+  font-family: var(--f-display); font-size: clamp(1.6rem, 5vw, 2.8rem); line-height: 1; text-align: center;
+  color: var(--pink);
+  border: 5px solid var(--pink); border-radius: 12px;
+  background: rgba(255, 247, 230, .92);
+  transform: translate(-50%, -50%) rotate(-12deg);
+  animation: stamp .5s var(--bounce) both;
+}
+.rollfull small { display: block; margin-top: .3em; font-family: var(--f-hand); font-size: .45em; color: var(--ink); }
+@keyframes stamp { from { transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; } }
+
+/* ---------- controls ---------- */
+.cam__controls { display: grid; justify-items: center; gap: 22px; }
+
+.shutter-wrap { display: grid; justify-items: center; gap: 8px; }
+.shutter-wrap__label { font-family: var(--f-display); font-size: .72rem; letter-spacing: .2em; }
+.shutter {
+  position: relative;
+  width: 118px; height: 118px; padding: 0;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(#e6e0d0 0 6deg, #bfb8a6 6deg 12deg);
+  border: var(--line);
+  box-shadow: 6px 6px 0 var(--ink), inset 0 0 0 10px var(--paper);
+}
+.shutter__cap {
+  position: absolute; inset: 17px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f4ff8a, var(--acid) 45%, #a4bb00);
+  border: var(--line);
+  box-shadow: 0 7px 0 #6d7c00, 0 7px 0 2px var(--ink);
+  transform: translateY(-7px);
+  transition: transform .08s, box-shadow .08s;
+}
+.shutter:hover:not(:disabled) .shutter__cap { transform: translateY(-9px); box-shadow: 0 9px 0 #6d7c00, 0 9px 0 2px var(--ink); }
+.shutter:active:not(:disabled) .shutter__cap,
+.shutter.is-stuck .shutter__cap { transform: translateY(0); box-shadow: 0 0 0 #6d7c00, 0 0 0 2px var(--ink); }
+.shutter.is-stuck { animation: stuckJitter .09s linear infinite; }
+.shutter.is-stuck .shutter__cap { background: radial-gradient(circle at 35% 30%, #ffd1f0, var(--pink) 45%, #a2157a); }
+@keyframes stuckJitter {
+  0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(1.5px, -1px) rotate(1.5deg); }
+  50% { transform: translate(-1px, 1px) rotate(-1deg); } 75% { transform: translate(1px, 1.5px) rotate(.5deg); }
+}
+.shutter.is-release .shutter__cap { animation: capSpring .55s cubic-bezier(.2, 2.2, .4, 1) both; }
+@keyframes capSpring { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+.shutter:disabled { filter: grayscale(.9) brightness(.85); }
+.shutter:disabled .shutter__cap { transform: translateY(-2px); }
+
+.btn--develop { --bg: var(--turq); font-size: 1.05rem; padding: .7em 1em; transform: rotate(2deg); }
+.btn--develop.is-urgent { --bg: var(--acid); animation: urgent .8s ease-in-out infinite; }
+@keyframes urgent { 50% { transform: rotate(-3deg) scale(1.08); } }
+.btn--flip { --bg: var(--paper); }
+
+/* ---------- film strip ---------- */
+.filmstrip {
+  --cols: 36;
+  position: relative;
+  display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 4px;
+  margin: 26px 2% 0;
+  padding: 18px 10px;
+  background:
+    radial-gradient(circle, transparent 0 3px, transparent 3px) ,
+    #2a1a0e;
+  border: var(--line); border-radius: 6px;
+  transform: rotate(-.8deg);
+  box-shadow: var(--shadow);
+}
+.filmstrip::before, .filmstrip::after { /* sprocket holes */
+  content: ""; position: absolute; left: 8px; right: 8px; height: 7px;
+  background: repeating-linear-gradient(90deg, var(--paper) 0 8px, transparent 8px 16px);
+  border-radius: 2px; opacity: .9;
+}
+.filmstrip::before { top: 5px; }
+.filmstrip::after { bottom: 5px; }
+.frame {
+  aspect-ratio: 3 / 4;
+  background: #3b2714; border: 1px solid #5a3f22; border-radius: 2px;
+  position: relative;
+}
+.frame.is-exposed {
+  background: linear-gradient(160deg, #d9862b, #7a3a12 70%);
+  border-color: #f0a24a;
+  animation: exposed .35s var(--bounce);
+}
+.frame.is-next { outline: 2px solid var(--acid); outline-offset: 1px; }
+@keyframes exposed { from { transform: scale(1.8); background: #fff; } }
+
+.cam__note { margin: 26px 0 0; text-align: center; font-family: var(--f-hand); font-size: 1.05rem; transform: rotate(-1deg); }
+
+/* ---------- rewind overlay ---------- */
+.rewind {
+  position: fixed; inset: 0; z-index: 820;
+  display: grid; place-content: center; justify-items: center; gap: 18px;
+  background: rgba(27, 16, 53, .9);
+  color: var(--acid); font-family: var(--f-lcd); font-size: 2rem; letter-spacing: .15em;
+}
+.rewind p { margin: 0; animation: pulseSoft .5s steps(2) infinite; }
+.canister {
+  position: relative; width: 110px; height: 150px;
+  background: linear-gradient(90deg, #c79300, var(--acid) 35%, #fffbb0 50%, var(--acid) 65%, #a37800);
+  border: var(--line); border-radius: 16px;
+  box-shadow: 0 -12px 0 -4px var(--ink), 0 12px 0 -4px var(--ink);
+}
+.canister::after {
+  content: "ISO 400 · 36"; position: absolute; left: 0; right: 0; top: 56px; padding: 6px 0;
+  font-family: var(--f-display); font-size: .7rem; text-align: center; color: #fff; letter-spacing: .05em;
+  background: var(--pink); border-top: var(--line); border-bottom: var(--line);
+}
+.canister__spool {
+  position: absolute; left: 50%; top: -30px; width: 34px; height: 34px; margin-left: -17px;
+  border-radius: 50%; background: repeating-conic-gradient(var(--ink) 0 30deg, var(--paper) 30deg 60deg);
+  border: var(--line); animation: spin .3s linear infinite reverse;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 760px) {
+  .screen--camera { padding: 12px 10px 40px; }
+  .topbar { margin: 4px 0 26px; }
+  .logo__main { font-size: clamp(1.5rem, 8.6vw, 2.2rem); }
+  .logo__num { font-size: 1.1rem; }
+  .cam__top { margin: 0 3% -4px; gap: 8px; padding: 8px 10px 12px; }
+  .wheel { width: 44px; height: 44px; }
+  .cam__body { grid-template-columns: 1fr; padding: 14px 12px 18px; gap: 14px; box-shadow: 7px 7px 0 var(--ink); }
+  .viewfinder { margin: 10px; }
+  .cam__controls { grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; width: 100%; }
+  .btn--flip { grid-column: 1; justify-self: start; }
+  .shutter-wrap { grid-column: 2; }
+  .btn--develop { grid-column: 3; justify-self: end; font-size: .85rem; }
+  .shutter { width: 96px; height: 96px; }
+  .shutter__cap { inset: 14px; }
+  .filmstrip { --cols: 18; margin: 22px 1% 0; }
+  .deco .sticker, .deco .starburst { display: none; }
+  .vf__af, .vf__iso { left: 48px; } .vf__bat { right: 48px; }
+  .c { width: 24px !important; height: 24px !important; }
+}
